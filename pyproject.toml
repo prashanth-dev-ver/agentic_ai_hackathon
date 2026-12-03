@@ -1,0 +1,16 @@
+[project]
+name = "agentic-ai-hackathon"
+version = "0.1.0"
+description = "5G NR gNodeB Radio Triage ReAct Agent with ChromaDB and Gemini"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "chromadb>=0.6.0",
+    "python-dotenv>=1.0.0",
+    "requests>=2.31.0",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=8.0.0",
+]

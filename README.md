@@ -2,12 +2,14 @@
 
 Checks 5G FR1 Band n78 cell KPIs against PRB, SINR, and BLER thresholds, moves broken rows to quarantine, and recalls AAR rules across runs.
 
-## Run Baseline
+## Run on Windows PowerShell (`uv`)
+Create a `.env` file in the repo root with `GEMINI_API_KEY=your_key`, then run:
 ```powershell
-uv run python capstone_2_5g/ingest.py
-uv run python capstone_2_5g/agent.py --mock-llm
-uv run python capstone_2_5g/agent.py
-uv run pytest capstone_2_5g/test_tools.py -v
+uv sync
+uv run python ingest.py
+uv run python agent.py --mock-llm
+uv run python agent.py
+uv run pytest test_tools.py -v
 ```
 
 ## Day 4 Mandatory Extensions (Required for Originality Score)

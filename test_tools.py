@@ -5,8 +5,8 @@ from __future__ import annotations
 import json
 import shutil
 from pathlib import Path
-from capstone_2_5g.agent import run_agent
-from capstone_2_5g.tools import read_kpis
+from agent import run_agent
+from tools import read_kpis, triage_cells
 
 
 def test_5g_quarantines_corrupt_and_recovers(tmp_path: Path):
@@ -25,3 +25,6 @@ def test_5g_quarantines_corrupt_and_recovers(tmp_path: Path):
     (tmp_path / "data" / "nan_kpis.json").write_text('[{"cell_id": "C1", "prb_pct": "bad", "sinr_db": 10, "bler_pct": 1}]', encoding="utf-8")
     res = read_kpis(tmp_path, "data/nan_kpis.json")
     assert res["ok"] is True and len(res["quarantined"]) == 1
+
+    tri = triage_cells(tmp_path, "data/gnb_kpis.json")
+    assert tri["ok"] is True and len(tri["cells"]) == 3

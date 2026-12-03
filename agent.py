@@ -115,7 +115,7 @@ def _llm_decide(
             time.sleep(min(float(resp.headers.get("Retry-After", 1.5 * (attempt + 1))), 10.0))
 
     if resp is None or not resp.ok:
-        raise RuntimeError(f"API error {resp.status_code if resp else 'none'}: {resp.text[:250] if resp else ''}")
+        raise RuntimeError(f"API error {resp.status_code if resp is not None else 'none'}: {resp.text[:250] if resp is not None else ''}")
 
     payload = resp.json()
     return _parse_json(payload["choices"][0]["message"].get("content")), (payload.get("usage") or {})
