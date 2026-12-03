@@ -201,7 +201,8 @@ def run_agent(
                     continue
 
             tool = decision["tool"]
-            args = decision.get("args") or {}
+            raw_args = decision.get("args")
+            args = raw_args if isinstance(raw_args, dict) else {}
             if tool == "FINAL_ANSWER":
                 break
             fn = TOOL_REGISTRY.get(tool)

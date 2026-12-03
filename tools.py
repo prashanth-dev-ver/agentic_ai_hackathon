@@ -33,16 +33,22 @@ def read_kpis(workdir: Path, filepath: str) -> dict:
             data_dir = workdir / "data"
             hints = sorted(f"data/{p.name}" for p in data_dir.iterdir()) if data_dir.is_dir() else []
             return {"ok": False, "error": "FileNotFoundError", "detail": f"Missing '{filepath}'.", "hints": hints}
-        raw = json.loads(target.read_text(encoding="utf-8"))
+        try:
+            raw = json.loads(target.read_text(encoding="utf-8"))
+        except (json.JSONDecodeError, UnicodeDecodeError) as exc:
+            return {"ok": False, "error": type(exc).__name__, "detail": f"Malformed JSON in '{filepath}': {exc}"}
         if not isinstance(raw, list):
             return {"ok": False, "error": "SchemaError", "detail": "Expected JSON array of cell KPIs."}
         valid, quarantined = [], []
         for idx, row in enumerate(raw):
-            if not isinstance(row, dict) or "cell_id" not in row:
+            if not isinstance(row, dict) or not isinstance(row.get("cell_id"), str) or not row["cell_id"].strip():
                 quarantined.append({"index": idx, "reason": "malformed_row"})
                 continue
             vals = [row.get("prb_pct", 0), row.get("sinr_db", 0), row.get("bler_pct", 0)]
-            if any(not isinstance(v, (int, float)) or math.isnan(float(v)) for v in vals):
+            if any(
+                isinstance(v, bool) or not isinstance(v, (int, float)) or not math.isfinite(float(v))
+                for v in vals
+            ):
                 quarantined.append({"index": idx, "cell_id": row.get("cell_id"), "reason": "NaN_or_non_numeric"})
                 continue
             valid.append(row)
@@ -55,8 +61,9 @@ def query_sla(workdir: Path, query_text: str) -> dict:
     try:
         if not query_text or not query_text.strip():
             return {"ok": True, "hits": []}
+        mem_db = workdir / "capstone_memory"
         cwd_chroma = Path.cwd() / "chroma_db"
-        db_path = cwd_chroma if cwd_chroma.exists() else (workdir / "capstone_memory")
+        db_path = mem_db if mem_db.exists() else cwd_chroma
         client = chromadb.PersistentClient(path=str(db_path))
         col = client.get_or_create_collection("nr_specs")
         if col.count() == 0:
