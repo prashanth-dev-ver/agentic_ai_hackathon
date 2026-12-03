@@ -74,8 +74,8 @@ def _llm_decide(
     ]
     sys_prompt = (
         "Reply ONLY with raw JSON: "
-        '{"thought":"...","tool":"list_dir|read_kpis|query_sla|write_report|FINAL_ANSWER","args":{...}}. '
-        "Tools: list_dir(directory), read_kpis(filepath), query_sla(query_text), write_report(filepath,content), FINAL_ANSWER(). "
+        '{"thought":"...","tool":"list_dir|read_kpis|triage_cells|query_sla|write_report|FINAL_ANSWER","args":{...}}. '
+        "Tools: list_dir(directory), read_kpis(filepath), triage_cells(filepath), query_sla(query_text), write_report(filepath,content), FINAL_ANSWER(). "
         "Use relative paths (e.g. 'data/gnb_kpis.json', 'out/nr_report.md'). "
         "Classify valid cells using: sinr_db (>20 Excellent, 10-20 Good, 3.0-10 Fair, <3.0 Poor); "
         "bler_pct (<10% Healthy, 10-20% Degraded, >20% Unhealthy); "

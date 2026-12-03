@@ -6,13 +6,15 @@ from pathlib import Path
 import chromadb
 
 BASE_DIR = Path(__file__).resolve().parent
+CHROMA_PATH = Path.cwd() / "chroma_db"
 
 
 def ingest_domain_kb(data_dir: Path | None = None, db_dir: Path | None = None) -> int:
     data_dir = data_dir or (BASE_DIR / "data")
     db_dir = db_dir or (BASE_DIR / "capstone_memory")
     db_dir.mkdir(parents=True, exist_ok=True)
-    client = chromadb.PersistentClient(path=str(db_dir))
+    CHROMA_PATH.mkdir(parents=True, exist_ok=True)
+    client = chromadb.PersistentClient(path=str(CHROMA_PATH))
     col = client.get_or_create_collection("nr_specs")
     docs, ids, metas = [], [], []
     for p in sorted(data_dir.glob("*.md")):

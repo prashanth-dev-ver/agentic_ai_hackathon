@@ -77,9 +77,37 @@ def write_report(workdir: Path, filepath: str, content: str) -> dict:
         return {"ok": False, "error": type(exc).__name__, "detail": str(exc)}
 
 
+def triage_cells(workdir: Path, filepath: str = "data/gnb_kpis.json") -> dict:
+    res = read_kpis(workdir, filepath)
+    if not res.get("ok"):
+        return res
+    summary = []
+    for r in res["records"]:
+        sinr, bler, prb = r.get("sinr_db", 0), r.get("bler_pct", 0), r.get("prb_pct", 0)
+        s_lbl = "Excellent" if sinr > 20 else "Good" if sinr >= 10 else "Fair" if sinr >= 3.0 else "Poor"
+        b_lbl = "Healthy" if bler < 10 else "Degraded" if bler <= 20 else "Unhealthy"
+        p_lbl = "Low/Moderate" if prb < 50 else "Busy" if prb < 80 else "Congested"
+        diag = []
+        if s_lbl in ("Fair", "Poor"):
+            diag.append("Adjust antenna tilt/reduce interference")
+        if b_lbl != "Healthy":
+            diag.append("Step down MCS/check HARQ")
+        if p_lbl == "Congested":
+            diag.append("Offload UEs/balance load")
+        summary.append({
+            "cell_id": r["cell_id"],
+            "sinr": f"{sinr} dB ({s_lbl})",
+            "bler": f"{bler}% ({b_lbl})",
+            "prb": f"{prb}% ({p_lbl})",
+            "diagnosis": "; ".join(diag) if diag else "Healthy; no action needed.",
+        })
+    return {"ok": True, "filepath": filepath, "cells": summary, "quarantined_count": len(res["quarantined"]), "quarantined": res["quarantined"]}
+
+
 TOOL_REGISTRY = {
     "list_dir": list_dir,
     "read_kpis": read_kpis,
+    "triage_cells": triage_cells,
     "query_sla": query_sla,
     "write_report": write_report,
 }
