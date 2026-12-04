@@ -77,6 +77,9 @@ def query_sla(workdir: Path, query_text: str) -> dict:
 def write_report(workdir: Path, filepath: str, content: str) -> dict:
     try:
         target = _resolve_safe(workdir, filepath)
+        out_root = (workdir.resolve() / "out").resolve()
+        if out_root not in target.parents:
+            return {"ok": False, "error": "PermissionError", "detail": f"Path '{filepath}' must stay inside 'out/'."}
         target.parent.mkdir(parents=True, exist_ok=True)
         target.write_text(content, encoding="utf-8")
         return {"ok": True, "filepath": filepath, "bytes_written": len(content.encode("utf-8"))}
