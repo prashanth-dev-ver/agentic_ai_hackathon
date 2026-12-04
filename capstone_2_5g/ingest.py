@@ -14,6 +14,8 @@ def ingest_domain_kb(data_dir: Path | None = None, db_dir: Path | None = None) -
     db_dir.mkdir(parents=True, exist_ok=True)
     client = chromadb.PersistentClient(path=str(db_dir))
     col = client.get_or_create_collection("nr_specs")
+    if col.count() > 0:
+        return col.count()
     docs, ids, metas = [], [], []
     if data_dir.is_dir():
         for p in sorted(data_dir.glob("*.md")):
