@@ -6,4 +6,4 @@ venv/
 chroma_db/
 capstone_memory/
 .pytest_cache/
-summary.md/
+summary.md
