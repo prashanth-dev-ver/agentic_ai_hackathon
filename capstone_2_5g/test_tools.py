@@ -5,10 +5,10 @@ from __future__ import annotations
 import json
 import shutil
 from pathlib import Path
-from agent import run_agent
+from capstone_2_5g.agent import run_agent
 from ingest import ingest_directory
 from query import retrieve_context, synthesize_answer
-from tools import read_kpis, triage_cells, write_report
+from capstone_2_5g.tools import read_kpis, triage_cells, write_report
 
 
 def test_5g_quarantines_corrupt_and_recovers(tmp_path: Path):
@@ -24,11 +24,12 @@ def test_5g_quarantines_corrupt_and_recovers(tmp_path: Path):
     assert r2["recalled"] >= 1
     assert r2["steps"] < r1["steps"]
 
-    # Corrupt / NaN / Inf / bool / missing cell_id quarantine
+    # Corrupt / NaN / Inf / bool / missing KPI key / missing cell_id quarantine
     (tmp_path / "data" / "corrupt_kpis.json").write_text(
         '[{"cell_id": "C1", "prb_pct": "NaN", "sinr_db": 10, "bler_pct": 1},'
         ' {"cell_id": "C2", "prb_pct": Infinity, "sinr_db": 10, "bler_pct": 1},'
         ' {"cell_id": "C3", "prb_pct": true, "sinr_db": 10, "bler_pct": 1},'
+        ' {"cell_id": "C4", "prb_pct": 40},'
         ' {"cell_id": "", "prb_pct": 40, "sinr_db": 15, "bler_pct": 2},'
         ' {"cell_id": "C_OK", "prb_pct": 40, "sinr_db": 15, "bler_pct": 2}]',
         encoding="utf-8",
@@ -36,7 +37,12 @@ def test_5g_quarantines_corrupt_and_recovers(tmp_path: Path):
     res = read_kpis(tmp_path, "data/corrupt_kpis.json")
     assert res["ok"] is True
     assert len(res["records"]) == 1 and res["records"][0]["cell_id"] == "C_OK"
-    assert len(res["quarantined"]) == 4
+    assert len(res["quarantined"]) == 5
+
+    # Verify 7-key trace.jsonl contract
+    required_keys = {"step", "thought", "tool", "args", "status", "observation", "elapsed_ms"}
+    for row in trace1:
+        assert required_keys.issubset(row.keys())
 
     # Agent survives corrupt/NaN file cleanly
     r3 = run_agent(goal, workdir=tmp_path, kpi_rel="data/corrupt_kpis.json", mock_llm=True)
@@ -61,7 +67,7 @@ def test_malformed_json_schema_and_path_escape(tmp_path: Path):
 
 
 def test_project1_rag_ingest_and_query(tmp_path: Path):
-    kb_src = Path(__file__).resolve().parent / "knowledge_base"
+    kb_src = Path(__file__).resolve().parent.parent / "knowledge_base"
     db_dir = tmp_path / "chroma_db"
     count = ingest_directory(kb_dir=kb_src, db_dir=db_dir)
     assert count > 0

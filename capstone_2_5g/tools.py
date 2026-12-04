@@ -44,7 +44,7 @@ def read_kpis(workdir: Path, filepath: str) -> dict:
             if not isinstance(row, dict) or not isinstance(row.get("cell_id"), str) or not row["cell_id"].strip():
                 quarantined.append({"index": idx, "reason": "malformed_row"})
                 continue
-            vals = [row.get("prb_pct", 0), row.get("sinr_db", 0), row.get("bler_pct", 0)]
+            vals = [row.get("prb_pct"), row.get("sinr_db"), row.get("bler_pct")]
             if any(
                 isinstance(v, bool) or not isinstance(v, (int, float)) or not math.isfinite(float(v))
                 for v in vals

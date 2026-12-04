@@ -6,4 +6,9 @@ venv/
 chroma_db/
 capstone_memory/
 .pytest_cache/
+out/
+trace.jsonl
+capstone_2_5g/capstone_memory/
+capstone_2_5g/out/
+capstone_2_5g/trace.jsonl
 summary.md
